@@ -1,0 +1,9 @@
+  from starlette.testclient import TestClient as TestClient  # noqa
+images found: 117
+accuracy: 0.812 n = 117
+mean confidence, correct: 0.946 | wrong: 0.85
+confidence >= 95%: 79 images, accuracy among them: 0.873
+wrong predictions with confidence >= 95%: 10
+
+
+python -m uvicorn app:app --reload

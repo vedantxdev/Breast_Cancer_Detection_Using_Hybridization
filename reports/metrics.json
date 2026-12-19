@@ -1,0 +1,260 @@
+{
+  "generated_at": "2026-12-16T17:43:44.424197+00:00",
+  "dataset": "test_images (BUSI held-out images shipped with the project)",
+  "n": 117,
+  "class_counts": {
+    "normal": 20,
+    "benign": 66,
+    "malignant": 31
+  },
+  "classes": [
+    "normal",
+    "benign",
+    "malignant"
+  ],
+  "threshold": 0.7,
+  "averaging": "macro",
+  "caveat": "Labels come from filenames. It cannot be verified from this repository that these images were excluded from training.",
+  "models": {
+    "CNN": {
+      "accuracy": 0.811965811965812,
+      "precision": 0.7950472466601498,
+      "recall": 0.8198273053111761,
+      "f1": 0.8062996031746031,
+      "roc_auc": 0.9244799738289621,
+      "confusion_matrix": [
+        [
+          17,
+          3,
+          0
+        ],
+        [
+          5,
+          53,
+          8
+        ],
+        [
+          0,
+          6,
+          25
+        ]
+      ],
+      "per_class": {
+        "normal": {
+          "precision": 0.7727272727272727,
+          "recall": 0.85,
+          "f1": 0.8095238095238095,
+          "support": 20
+        },
+        "benign": {
+          "precision": 0.8548387096774194,
+          "recall": 0.803030303030303,
+          "f1": 0.828125,
+          "support": 66
+        },
+        "malignant": {
+          "precision": 0.7575757575757576,
+          "recall": 0.8064516129032258,
+          "f1": 0.78125,
+          "support": 31
+        }
+      },
+      "mean_score_correct": 0.9204329252243042,
+      "mean_score_wrong": 0.7751316821033304,
+      "below_threshold": 17,
+      "mean_time_ms": 227.45042735042733
+    },
+    "LR": {
+      "accuracy": 0.7777777777777778,
+      "precision": 0.7541423001949319,
+      "recall": 0.799625285109156,
+      "f1": 0.7719146323077885,
+      "roc_auc": 0.9023434089436718,
+      "confusion_matrix": [
+        [
+          17,
+          3,
+          0
+        ],
+        [
+          6,
+          49,
+          11
+        ],
+        [
+          1,
+          5,
+          25
+        ]
+      ],
+      "per_class": {
+        "normal": {
+          "precision": 0.7083333333333334,
+          "recall": 0.85,
+          "f1": 0.7727272727272727,
+          "support": 20
+        },
+        "benign": {
+          "precision": 0.8596491228070176,
+          "recall": 0.7424242424242424,
+          "f1": 0.7967479674796748,
+          "support": 66
+        },
+        "malignant": {
+          "precision": 0.6944444444444444,
+          "recall": 0.8064516129032258,
+          "f1": 0.746268656716418,
+          "support": 31
+        }
+      },
+      "mean_score_correct": 0.9941321547982207,
+      "mean_score_wrong": 0.9009597455700658,
+      "below_threshold": 5,
+      "mean_time_ms": 0.712820512820513
+    },
+    "RF": {
+      "accuracy": 0.8205128205128205,
+      "precision": 0.8136915604128719,
+      "recall": 0.8305799934832193,
+      "f1": 0.8202550240921377,
+      "roc_auc": 0.9168193910487655,
+      "confusion_matrix": [
+        [
+          17,
+          3,
+          0
+        ],
+        [
+          3,
+          53,
+          10
+        ],
+        [
+          0,
+          5,
+          26
+        ]
+      ],
+      "per_class": {
+        "normal": {
+          "precision": 0.85,
+          "recall": 0.85,
+          "f1": 0.85,
+          "support": 20
+        },
+        "benign": {
+          "precision": 0.8688524590163934,
+          "recall": 0.803030303030303,
+          "f1": 0.8346456692913385,
+          "support": 66
+        },
+        "malignant": {
+          "precision": 0.7222222222222222,
+          "recall": 0.8387096774193549,
+          "f1": 0.7761194029850746,
+          "support": 31
+        }
+      },
+      "mean_score_correct": 0.8938750464367734,
+      "mean_score_wrong": 0.791626897934272,
+      "below_threshold": 21,
+      "mean_time_ms": 25.535897435897432
+    },
+    "XGB": {
+      "accuracy": 0.8290598290598291,
+      "precision": 0.8293089354209897,
+      "recall": 0.8356304985337243,
+      "f1": 0.8305547582599822,
+      "roc_auc": 0.9124030312329662,
+      "confusion_matrix": [
+        [
+          17,
+          3,
+          0
+        ],
+        [
+          2,
+          54,
+          10
+        ],
+        [
+          0,
+          5,
+          26
+        ]
+      ],
+      "per_class": {
+        "normal": {
+          "precision": 0.8947368421052632,
+          "recall": 0.85,
+          "f1": 0.8717948717948718,
+          "support": 20
+        },
+        "benign": {
+          "precision": 0.8709677419354839,
+          "recall": 0.8181818181818182,
+          "f1": 0.84375,
+          "support": 66
+        },
+        "malignant": {
+          "precision": 0.7222222222222222,
+          "recall": 0.8387096774193549,
+          "f1": 0.7761194029850746,
+          "support": 31
+        }
+      },
+      "mean_score_correct": 0.9724205759997221,
+      "mean_score_wrong": 0.9171020478010178,
+      "below_threshold": 5,
+      "mean_time_ms": 7.078632478632478
+    },
+    "Ensemble": {
+      "accuracy": 0.811965811965812,
+      "precision": 0.7994708994708994,
+      "recall": 0.8255294884327142,
+      "f1": 0.8102615070216089,
+      "roc_auc": 0.9177007671743849,
+      "confusion_matrix": [
+        [
+          17,
+          3,
+          0
+        ],
+        [
+          4,
+          52,
+          10
+        ],
+        [
+          0,
+          5,
+          26
+        ]
+      ],
+      "per_class": {
+        "normal": {
+          "precision": 0.8095238095238095,
+          "recall": 0.85,
+          "f1": 0.8292682926829268,
+          "support": 20
+        },
+        "benign": {
+          "precision": 0.8666666666666667,
+          "recall": 0.7878787878787878,
+          "f1": 0.8253968253968254,
+          "support": 66
+        },
+        "malignant": {
+          "precision": 0.7222222222222222,
+          "recall": 0.8387096774193549,
+          "f1": 0.7761194029850746,
+          "support": 31
+        }
+      },
+      "mean_score_correct": 0.9457192555558789,
+      "mean_score_wrong": 0.8497470196517458,
+      "below_threshold": 8,
+      "mean_time_ms": 0.07435897435897436
+    }
+  }
+}
