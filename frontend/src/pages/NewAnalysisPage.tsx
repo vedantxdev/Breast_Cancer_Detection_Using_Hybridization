@@ -4,34 +4,40 @@ import { ImageUploader } from "@/components/analysis/ImageUploader";
 import { ModelProcessingCard } from "@/components/analysis/ModelProcessingCard";
 import type { ResultTabId } from "@/components/analysis/ModelResultTabs";
 import { PredictionResult } from "@/components/analysis/PredictionResult";
-import { PageTransition } from "@/components/glass/PageTransition";
+import {
+  PageTransition,
+  StaggerGroup,
+  StaggerItem,
+} from "@/components/glass/PageTransition";
 import { PageMeta } from "@/components/shared/page-meta";
 import { Button } from "@/components/ui/button";
-import { useAnalysis } from "@/contexts";
+import { useAnalysis, useToast } from "@/contexts";
 import {
+  CLASS_META,
   formatMs,
   MODEL_ORDER,
   topClassFromProbs,
 } from "@/utils/format";
 import {
   ArrowRight,
-  LoaderCircle,
   ScanLine,
   TriangleExclamationPoint,
 } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import { useRef, useState } from "react";
 import { Link } from "react-router";
 
 const MODEL_ROLES: Record<ModelKey, string> = {
-  CNN: "ResNet50 feature extractor & classifier",
-  LR: "Linear classifier on scaled features",
-  RF: "Decision-tree forest classifier",
-  XGB: "Gradient-boosted trees + SHAP source",
-  Ensemble: "Soft-vote mean (LR + RF + XGB)",
+  CNN: "Standalone ResNet50 classifier (not in ensemble)",
+  LR: "Linear classifier on scaled features (in ensemble)",
+  RF: "Random Forest classifier (in ensemble)",
+  XGB: "XGBoost + SHAP source (in ensemble)",
+  Ensemble: "3-model soft-vote mean (LR + RF + XGB only)",
 };
 
 export default function NewAnalysisPage() {
   const { setCurrentResult, refreshAll } = useAnalysis();
+  const { notify } = useToast();
 
   const [file, setFile] = useState<File | null>(null);
   const [runState, setRunState] = useState<ModelRunState>("waiting");
@@ -39,6 +45,7 @@ export default function NewAnalysisPage() {
   const [error, setError] = useState<string | null>(null);
   const [elapsedMs, setElapsedMs] = useState<number | null>(null);
   const [activeTab, setActiveTab] = useState<ResultTabId>("overall");
+  const [analysisSuccess, setAnalysisSuccess] = useState(false);
   const resultSectionRef = useRef<HTMLDivElement>(null);
 
   const handleFileChange = (nextFile: File | null) => {
@@ -71,14 +78,21 @@ export default function NewAnalysisPage() {
       setCurrentResult(response);
       setRunState("completed");
       setActiveTab("overall");
+      setAnalysisSuccess(true);
+      window.setTimeout(() => setAnalysisSuccess(false), 1600);
+      notify(
+        `Analysis complete — ${response.uncertain ? "Uncertain" : CLASS_META[response.label].label}`,
+        "success",
+      );
       void refreshAll();
     } catch (err) {
-      setRunState("failed");
-      setError(
+      const msg =
         err instanceof Error
           ? err.message
-          : "Prediction failed. Please verify the backend is running.",
-      );
+          : "Prediction failed. Please verify the backend is running.";
+      setRunState("failed");
+      setError(msg);
+      notify(msg, "error");
       void refreshAll();
     }
   };
@@ -98,20 +112,20 @@ export default function NewAnalysisPage() {
       {/* Page Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-gray-900 dark:text-white">
+          <h1 className="text-2xl font-bold tracking-tight text-[var(--color-fg)]">
             New Breast Ultrasound Analysis
           </h1>
-          <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-            Upload an ultrasound image to run ResNet50, Logistic Regression,
-            Random Forest, XGBoost, and the Ensemble pipeline.
+          <p className="mt-1 text-sm text-[var(--color-fg-secondary)]">
+            Upload an ultrasound scan to run standalone ResNet50 and the 3-model
+            soft-vote ensemble (LR, RF, XGBoost).
           </p>
         </div>
 
         {result && (
           <Link to={`/results/${result.id}`}>
             <Button variant="outline" size="sm">
-              Open Dedicated Result Page
-              <ArrowRight className="size-3.5" />
+              Open Full Result Page
+              <ArrowRight aria-hidden="true" className="btn-arrow size-3.5" />
             </Button>
           </Link>
         )}
@@ -120,13 +134,14 @@ export default function NewAnalysisPage() {
       {/* Upload + Individual Model Processing Panel */}
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
         {/* Upload Column */}
-        <div className="space-y-4 rounded-2xl border border-gray-200 bg-white p-5 shadow-theme-xs sm:p-6 xl:col-span-5 dark:border-gray-800 dark:bg-gray-900">
+        <div className="clinical-card space-y-4 p-5 sm:p-6 xl:col-span-5">
           <div>
-            <h2 className="text-base font-semibold text-gray-900 dark:text-white">
+            <h2 className="text-base font-semibold text-[var(--color-fg)]">
               1. Select Ultrasound Image
             </h2>
-            <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
-              Drag &amp; drop or browse a local breast ultrasound image.
+            <p className="mt-0.5 text-xs text-[var(--color-fg-secondary)]">
+              Drag &amp; drop or browse a local breast ultrasound image (PNG,
+              JPG, WEBP, BMP).
             </p>
           </div>
 
@@ -139,21 +154,15 @@ export default function NewAnalysisPage() {
           <Button
             type="button"
             size="lg"
-            disabled={!file || runState === "processing"}
+            loading={runState === "processing"}
+            success={analysisSuccess}
+            successLabel="Analysis Complete"
+            disabled={!file}
             onClick={() => void handleStartAnalysis()}
             className="w-full"
           >
-            {runState === "processing" ? (
-              <>
-                <LoaderCircle className="size-4 animate-spin" />
-                Analyzing Ultrasound…
-              </>
-            ) : (
-              <>
-                <ScanLine className="size-4" />
-                Start Analysis
-              </>
-            )}
+            <ScanLine aria-hidden="true" className="btn-upload size-4" />
+            Start Analysis
           </Button>
 
           {error && (
@@ -168,8 +177,8 @@ export default function NewAnalysisPage() {
         </div>
 
         {/* Individual Model Processing Column — Liquid Glass panel */}
-        <div className="glass space-y-4 rounded-2xl p-5 sm:p-6 xl:col-span-7">
-          <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="glass glass-rim relative space-y-4 overflow-hidden rounded-2xl p-5 sm:p-6 xl:col-span-7">
+          <div className="relative z-10 flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 className="text-base font-semibold text-gray-900 dark:text-white">
                 2. Model Pipeline Status
@@ -182,14 +191,25 @@ export default function NewAnalysisPage() {
                     : "Each model updates when genuine backend outputs arrive."}
               </p>
             </div>
-            {elapsedMs !== null && runState === "completed" && (
-              <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 tabular-nums dark:bg-emerald-500/15 dark:text-emerald-400">
-                Round-trip: {formatMs(elapsedMs)}
-              </span>
-            )}
+            <AnimatePresence>
+              {elapsedMs !== null && runState === "completed" && (
+                <motion.span
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.9 }}
+                  transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                  className="glass-pill rounded-full bg-emerald-50/90 px-2.5 py-1 text-xs font-semibold text-emerald-700 tabular-nums dark:bg-emerald-500/15 dark:text-emerald-400"
+                >
+                  Round-trip: {formatMs(elapsedMs)}
+                </motion.span>
+              )}
+            </AnimatePresence>
           </div>
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <StaggerGroup
+            className="relative z-10 grid grid-cols-1 gap-3 sm:grid-cols-2"
+            stagger={0.045}
+          >
             {MODEL_ORDER.map((key) => {
               const probs = result?.models[key];
               const top =
@@ -197,37 +217,49 @@ export default function NewAnalysisPage() {
                   ? topClassFromProbs(probs, result.classes)
                   : undefined;
               return (
-                <ModelProcessingCard
-                  key={key}
-                  modelKey={key}
-                  role={MODEL_ROLES[key]}
-                  status={runState}
-                  predictedClass={top?.label}
-                  score={top?.score}
-                  timeMs={result?.timings_ms?.[key]}
-                  error={runState === "failed" ? (error ?? undefined) : undefined}
-                  onInspect={
-                    runState === "completed"
-                      ? () => inspectModelTab(key)
-                      : undefined
-                  }
-                />
+                <StaggerItem key={key}>
+                  <ModelProcessingCard
+                    modelKey={key}
+                    role={MODEL_ROLES[key]}
+                    status={runState}
+                    predictedClass={top?.label}
+                    score={top?.score}
+                    timeMs={result?.timings_ms?.[key]}
+                    error={
+                      runState === "failed" ? (error ?? undefined) : undefined
+                    }
+                    onInspect={
+                      runState === "completed"
+                        ? () => inspectModelTab(key)
+                        : undefined
+                    }
+                  />
+                </StaggerItem>
               );
             })}
-          </div>
+          </StaggerGroup>
         </div>
       </div>
 
       {/* Live Results Section */}
-      {result && (
-        <div ref={resultSectionRef} className="pt-2">
-          <PredictionResult
-            result={result}
-            activeTab={activeTab}
-            onTabChange={setActiveTab}
-          />
-        </div>
-      )}
+      <AnimatePresence>
+        {result && (
+          <motion.div
+            ref={resultSectionRef}
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
+            className="pt-2"
+          >
+            <PredictionResult
+              result={result}
+              activeTab={activeTab}
+              onTabChange={setActiveTab}
+            />
+          </motion.div>
+        )}
+      </AnimatePresence>
     </PageTransition>
   );
 }

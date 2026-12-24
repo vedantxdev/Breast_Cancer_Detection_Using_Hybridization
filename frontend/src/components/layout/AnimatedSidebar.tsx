@@ -8,20 +8,19 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar";
-import { useAnalysis } from "@/contexts";
 import { cn } from "@/utils";
 import {
   Activity,
-  ClipboardList,
   GitCompare,
   HeartPulse,
   LayoutDashboard,
   RotateCcwClock,
   ScanLine,
+  Settings,
   Sparkles,
 } from "lucide-react";
 import { motion } from "motion/react";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Link, useLocation } from "react-router";
 
 interface NavItem {
@@ -35,49 +34,59 @@ interface NavGroup {
   items: NavItem[];
 }
 
+/**
+ * Exact 7 permanent sidebar items per MASTER.md v2.0.
+ * Results (/results, /results/:id) is contextual-only.
+ * Dataset Information is excluded.
+ */
 const NAV_GROUPS: NavGroup[] = [
   {
-    title: "Main Menu",
+    title: "Clinical Workspace",
     items: [
       {
         label: "Dashboard",
         path: "/",
-        icon: <LayoutDashboard className="size-5" />,
+        icon: <LayoutDashboard aria-hidden="true" className="size-[19px]" />,
       },
       {
         label: "New Analysis",
         path: "/new-analysis",
-        icon: <ScanLine className="size-5" />,
-      },
-      {
-        label: "Analysis Results",
-        path: "/results",
-        icon: <ClipboardList className="size-5" />,
-      },
-      {
-        label: "Model Comparison",
-        path: "/model-comparison",
-        icon: <GitCompare className="size-5" />,
+        icon: <ScanLine aria-hidden="true" className="size-[19px]" />,
       },
       {
         label: "Prediction History",
         path: "/history",
-        icon: <RotateCcwClock className="size-5" />,
+        icon: <RotateCcwClock aria-hidden="true" className="size-[19px]" />,
       },
     ],
   },
   {
-    title: "Analytics",
+    title: "Intelligence",
     items: [
       {
-        label: "Model Explainability",
+        label: "Model Comparison",
+        path: "/model-comparison",
+        icon: <GitCompare aria-hidden="true" className="size-[19px]" />,
+      },
+      {
+        label: "Explainability",
         path: "/explainability",
-        icon: <Sparkles className="size-5" />,
+        icon: <Sparkles aria-hidden="true" className="size-[19px]" />,
       },
       {
         label: "Performance Analytics",
         path: "/performance",
-        icon: <Activity className="size-5" />,
+        icon: <Activity aria-hidden="true" className="size-[19px]" />,
+      },
+    ],
+  },
+  {
+    title: "System",
+    items: [
+      {
+        label: "Settings",
+        path: "/settings",
+        icon: <Settings aria-hidden="true" className="size-[19px]" />,
       },
     ],
   },
@@ -86,7 +95,7 @@ const NAV_GROUPS: NavGroup[] = [
 export function AnimatedSidebar() {
   const { open, isMobile, isHovered, setOpenMobile } = useSidebar();
   const { pathname } = useLocation();
-  const { backendOnline, apiInfo, stats } = useAnalysis();
+  const [hoveredPath, setHoveredPath] = useState<string | null>(null);
 
   const showContent = open || isHovered || isMobile;
 
@@ -96,25 +105,29 @@ export function AnimatedSidebar() {
   };
 
   return (
-    <Sidebar side="left" collapsible="icon">
+    <Sidebar
+      side="left"
+      collapsible="icon"
+      className="border-r border-[var(--color-border)] [&_[data-sidebar=sidebar]]:glass-sidebar"
+    >
       <SidebarHeader className="px-5 pt-5 pb-6">
         <Link
           to="/"
           onClick={() => isMobile && setOpenMobile(false)}
           className={cn(
-            "flex items-center gap-3 transition-opacity hover:opacity-90",
+            "group flex items-center gap-3 rounded-xl transition-opacity hover:opacity-95 focus-visible:ring-2 focus-visible:ring-[var(--color-ring)] focus-visible:outline-none",
             !showContent ? "justify-center" : "justify-start",
           )}
         >
-          <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand-500 text-white shadow-theme-sm">
-            <HeartPulse className="size-5" />
+          <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[var(--color-primary)] text-[var(--color-on-primary)] shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_4px_12px_-4px_rgba(15,41,66,0.38)] transition-transform duration-240 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105">
+            <HeartPulse aria-hidden="true" className="size-5" />
           </div>
           {showContent && (
             <div className="min-w-0">
-              <div className="truncate text-base font-bold tracking-tight text-gray-900 dark:text-white">
+              <div className="truncate font-heading text-base font-bold tracking-tight text-[var(--color-fg)]">
                 BreastCare AI
               </div>
-              <div className="truncate text-[11px] font-medium text-gray-500 dark:text-gray-400">
+              <div className="truncate text-[11px] font-medium text-[var(--color-fg-muted)]">
                 Ultrasound Analytics
               </div>
             </div>
@@ -123,12 +136,16 @@ export function AnimatedSidebar() {
       </SidebarHeader>
 
       <SidebarContent className="custom-scrollbar flex flex-col justify-between overflow-y-auto px-4 pb-5">
-        <nav aria-label="Primary navigation" className="space-y-6">
+        <nav
+          aria-label="Primary navigation"
+          className="space-y-6"
+          onMouseLeave={() => setHoveredPath(null)}
+        >
           {NAV_GROUPS.map((group) => (
             <SidebarGroup key={group.title} className="p-0">
               <SidebarGroupLabel
                 className={cn(
-                  "mb-2.5 flex h-auto px-2 text-[11px] font-semibold tracking-wider text-gray-400 uppercase dark:text-gray-500",
+                  "mb-2 flex h-auto px-2.5 text-[11px] font-semibold tracking-wider text-[var(--color-fg-muted)] uppercase transition-opacity duration-200",
                   !showContent ? "justify-center" : "justify-start",
                 )}
               >
@@ -137,37 +154,69 @@ export function AnimatedSidebar() {
               <SidebarMenu className="gap-1">
                 {group.items.map((item) => {
                   const active = isRouteActive(item.path);
+                  const isHoverTarget = hoveredPath === item.path && !active;
                   return (
                     <SidebarMenuItem key={item.path}>
                       <Link
                         to={item.path}
                         onClick={() => isMobile && setOpenMobile(false)}
+                        onMouseEnter={() => setHoveredPath(item.path)}
+                        onFocus={() => setHoveredPath(item.path)}
                         title={!showContent ? item.label : undefined}
+                        aria-current={active ? "page" : undefined}
                         className={cn(
-                          "group relative flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors duration-200",
+                          "group relative flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-[13.5px] font-medium transition-[color,transform] duration-180 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:ring-2 focus-visible:ring-[var(--color-ring)] focus-visible:outline-none active:scale-[0.985]",
                           !showContent ? "justify-center" : "justify-start",
                           active
-                            ? "text-brand-600 dark:text-brand-400"
-                            : "text-gray-700 hover:bg-gray-100/80 hover:text-gray-900 dark:text-gray-300 dark:hover:bg-white/5 dark:hover:text-white",
+                            ? "font-semibold text-[#0B5F5E] dark:text-[#5EEAD4]"
+                            : "text-[var(--color-fg-secondary)] hover:text-[var(--color-fg)]",
                         )}
                       >
-                        {active && (
+                        {/* Fluid hover highlight that glides across inactive items */}
+                        {isHoverTarget && (
                           <motion.span
-                            layoutId="sidebar-active-pill"
+                            layoutId="sidebar-hover-pill"
                             transition={{
                               type: "spring",
-                              stiffness: 420,
-                              damping: 34,
+                              stiffness: 500,
+                              damping: 38,
                             }}
-                            className="absolute inset-0 rounded-xl bg-brand-50 ring-1 ring-brand-200/70 dark:bg-brand-500/15 dark:ring-brand-400/20"
+                            aria-hidden="true"
+                            className="pointer-events-none absolute inset-0 rounded-xl bg-[var(--color-surface-subtle)]/85 ring-1 ring-[var(--glass-edge)] dark:bg-white/[0.045]"
                           />
+                        )}
+
+                        {active && (
+                          <>
+                            <motion.span
+                              layoutId="sidebar-active-pill"
+                              transition={{
+                                type: "spring",
+                                stiffness: 430,
+                                damping: 34,
+                              }}
+                              className="glass-pill absolute inset-0 rounded-xl bg-[var(--color-accent-soft)]/85 ring-1 ring-[var(--color-accent)]/28 dark:bg-[var(--color-accent-soft)]"
+                            />
+                            {showContent && (
+                              <motion.span
+                                layoutId="sidebar-active-bar"
+                                transition={{
+                                  type: "spring",
+                                  stiffness: 430,
+                                  damping: 34,
+                                }}
+                                aria-hidden="true"
+                                className="absolute top-2 bottom-2 left-0 w-[3px] rounded-full bg-[var(--color-accent)] shadow-[0_0_8px_rgba(14,124,123,0.45)]"
+                              />
+                            )}
+                          </>
                         )}
                         <span
                           className={cn(
-                            "relative z-10 shrink-0 transition-colors",
+                            "relative z-10 shrink-0 transition-[color,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]",
                             active
-                              ? "text-brand-500 dark:text-brand-400"
-                              : "text-gray-500 group-hover:text-gray-700 dark:text-gray-400 dark:group-hover:text-gray-200",
+                              ? "scale-[1.03] text-[var(--color-accent)]"
+                              : "text-[var(--color-fg-muted)] group-hover:translate-x-[2px] group-hover:text-[var(--color-fg)]",
                           )}
                         >
                           {item.icon}
@@ -185,46 +234,6 @@ export function AnimatedSidebar() {
             </SidebarGroup>
           ))}
         </nav>
-
-        {/* Floating Liquid Glass status card at bottom of sidebar */}
-        {showContent && (
-          <div className="glass mt-6 rounded-2xl p-4">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-gray-800 dark:text-white/90">
-                Inference Engine
-              </span>
-              <span
-                className={cn(
-                  "inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-medium",
-                  backendOnline
-                    ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400"
-                    : "bg-red-50 text-red-700 dark:bg-red-500/15 dark:text-red-400",
-                )}
-              >
-                <span
-                  className={cn(
-                    "size-1.5 rounded-full",
-                    backendOnline ? "bg-emerald-500" : "bg-red-500",
-                  )}
-                />
-                {backendOnline ? "Online" : "Offline"}
-              </span>
-            </div>
-            <p className="mt-1.5 text-xs text-gray-500 dark:text-gray-400">
-              {apiInfo
-                ? `${apiInfo.models.length} models · ${apiInfo.device.toUpperCase()} · ${stats?.total ?? 0} logged`
-                : "FastAPI backend at :8000"}
-            </p>
-            <Link
-              to="/new-analysis"
-              onClick={() => isMobile && setOpenMobile(false)}
-              className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-brand-500 px-3 py-2 text-xs font-semibold text-white shadow-theme-xs transition hover:bg-brand-600 active:translate-y-px"
-            >
-              <ScanLine className="size-3.5" />
-              Start New Analysis
-            </Link>
-          </div>
-        )}
       </SidebarContent>
     </Sidebar>
   );

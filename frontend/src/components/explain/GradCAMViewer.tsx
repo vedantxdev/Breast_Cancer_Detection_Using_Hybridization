@@ -18,7 +18,7 @@ export function GradCAMViewer({ open, onClose, result }: GradCAMViewerProps) {
       subtitle={`ResNet50 layer4[-1] activation map for Ensemble prediction: ${CLASS_META[result.label].label} (${formatPct(result.confidence)})`}
       maxWidthClass="max-w-4xl"
     >
-      <HeatmapComparison result={result} initialMode="overlay" />
+      <HeatmapComparison result={result} />
     </GlassModal>
   );
 }

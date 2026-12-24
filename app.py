@@ -167,6 +167,17 @@ with db() as _con:
     )""")
 
 
+def next_analysis_id():
+    with db() as con:
+        rows = con.execute("SELECT id FROM analyses").fetchall()
+    max_num = 0
+    for r in rows:
+        rid = str(r["id"] or "")
+        if rid.startswith("BC-") and rid[3:].isdigit():
+            max_num = max(max_num, int(rid[3:]))
+    return f"BC-{max_num + 1:04d}"
+
+
 def save_record(rec, result=None):
     with db() as con:
         con.execute(
@@ -206,7 +217,7 @@ def home():
 def predict(file: UploadFile = File(...)):
     t_start = time.perf_counter()
     rec = {
-        "id": uuid.uuid4().hex[:10].upper(),
+        "id": next_analysis_id(),
         "created_at": datetime.now(timezone.utc).isoformat(),
         "filename": file.filename,
     }

@@ -1,5 +1,10 @@
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { AnalysisProvider, ThemeProvider } from "@/contexts";
+import {
+  AnalysisProvider,
+  PreferencesProvider,
+  ThemeProvider,
+  ToastProvider,
+} from "@/contexts";
 import { I18nProvider } from "@/i18n";
 import { MotionConfig } from "motion/react";
 import { StrictMode } from "react";
@@ -16,11 +21,15 @@ createRoot(document.getElementById("root")!).render(
         <HelmetProvider>
           <I18nProvider>
             <MotionConfig reducedMotion="user">
-              <AnalysisProvider>
-                <TooltipProvider>
-                  <App />
-                </TooltipProvider>
-              </AnalysisProvider>
+              <PreferencesProvider>
+                <ToastProvider>
+                  <AnalysisProvider>
+                    <TooltipProvider>
+                      <App />
+                    </TooltipProvider>
+                  </AnalysisProvider>
+                </ToastProvider>
+              </PreferencesProvider>
             </MotionConfig>
           </I18nProvider>
         </HelmetProvider>

@@ -18,7 +18,7 @@ import {
   MODEL_ORDER,
 } from "@/utils/format";
 import type { ApexOptions } from "apexcharts";
-import { TriangleExclamationPoint } from "lucide-react";
+import { motion } from "motion/react";
 import { useState } from "react";
 import ReactApexChart from "react-apexcharts";
 
@@ -50,17 +50,17 @@ export default function ModelComparisonPage() {
     );
   }
 
-  const labelColor = isDark ? "#9CA3AF" : "#6B7280";
-  const gridColor = isDark ? "#1F2937" : "#F3F4F6";
+  const labelColor = isDark ? "#94A3B8" : "#64748B";
+  const gridColor = isDark ? "#1E2E42" : "#E2E5E9";
 
   const chartOptions: ApexOptions = {
     chart: {
       type: "bar",
-      fontFamily: "Outfit, sans-serif",
+      fontFamily: '"DM Sans", system-ui, sans-serif',
       toolbar: { show: false },
-      animations: { enabled: true, speed: 450 },
+      animations: { enabled: true, speed: 400 },
     },
-    colors: ["#465FFF", "#12B76A", "#0D9488", "#F79009", "#7C3AED"],
+    colors: ["#0F2942", "#0E7C7B", "#2563EB", "#D97706", "#C94A38"],
     plotOptions: {
       bar: { horizontal: false, columnWidth: "56%", borderRadius: 5 },
     },
@@ -130,25 +130,46 @@ export default function ModelComparisonPage() {
       />
 
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-gray-900 dark:text-white">
+        <h1 className="text-2xl font-bold tracking-tight text-[var(--color-fg)]">
           Model Comparison
         </h1>
-        <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-          Verified evaluation metrics across all 5 backend models on{" "}
+        <p className="mt-1 text-sm text-[var(--color-fg-secondary)]">
+          Verified evaluation metrics across standalone ResNet50 (CNN) and the
+          3-model soft-voting ensemble (LR, RF, XGBoost) on{" "}
           <strong>{metrics.n}</strong> BUSI ultrasound images (
           {metrics.averaging} averaging).
         </p>
       </div>
 
-      {/* Caveat banner */}
-      <div className="flex items-start gap-2.5 rounded-2xl border border-amber-200 bg-amber-50/80 px-4 py-3 text-xs text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
-        <TriangleExclamationPoint className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400" />
-        <span>
-          <strong>Evaluation Note:</strong> {metrics.caveat} Class counts in{" "}
-          <code className="font-mono">test_images/</code>: Normal ={" "}
-          {metrics.class_counts.normal}, Benign = {metrics.class_counts.benign},
-          Malignant = {metrics.class_counts.malignant}.
-        </span>
+      {/* Standalone CNN vs 3-Model Ensemble Architecture Distinction */}
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div className="clinical-card p-4">
+          <p className="text-xs font-semibold tracking-wider text-[var(--color-fg-muted)] uppercase">
+            Standalone Deep Model
+          </p>
+          <p className="mt-1 text-sm font-semibold text-[var(--color-fg)]">
+            CNN / ResNet50 (Independent Classifier + Feature Extractor)
+          </p>
+          <p className="mt-1 text-xs leading-relaxed text-[var(--color-fg-secondary)]">
+            Evaluated independently via its 3-class linear head. It extracts
+            2048-d features for LR, RF, and XGBoost and generates Grad-CAM maps,
+            but its probabilities are <strong>not</strong> averaged into the
+            final ensemble.
+          </p>
+        </div>
+        <div className="clinical-card p-4">
+          <p className="text-xs font-semibold tracking-wider text-[var(--color-accent)] uppercase">
+            3-Model Soft-Voting Ensemble
+          </p>
+          <p className="mt-1 text-sm font-semibold text-[var(--color-fg)]">
+            Ensemble = Mean(Logistic Regression + Random Forest + XGBoost)
+          </p>
+          <p className="mt-1 text-xs leading-relaxed text-[var(--color-fg-secondary)]">
+            Combines the three classical classifiers trained on scaled ResNet50
+            features. Ensemble argmax determines the final verdict; scores below{" "}
+            {formatPct(metrics.threshold, 0)} are flagged as Uncertain.
+          </p>
+        </div>
       </div>
 
       {/* Grouped Bar Chart */}
@@ -272,22 +293,42 @@ export default function ModelComparisonPage() {
                 Rows = True Label · Columns = Predicted Label
               </p>
             </div>
-            <div className="flex flex-wrap gap-1">
-              {MODEL_ORDER.map((k) => (
-                <button
-                  key={k}
-                  type="button"
-                  onClick={() => setSelectedModel(k)}
-                  className={cn(
-                    "rounded-lg px-2.5 py-1 text-xs font-semibold transition",
-                    selectedModel === k
-                      ? "bg-brand-500 text-white"
-                      : "bg-gray-100 text-gray-600 hover:bg-gray-200 dark:bg-white/8 dark:text-gray-300",
-                  )}
-                >
-                  {k}
-                </button>
-              ))}
+            <div
+              role="tablist"
+              aria-label="Select model confusion matrix"
+              className="glass-track glass-rim relative inline-flex flex-wrap gap-1 rounded-xl p-1"
+            >
+              {MODEL_ORDER.map((k) => {
+                const active = selectedModel === k;
+                return (
+                  <button
+                    key={k}
+                    role="tab"
+                    type="button"
+                    aria-selected={active}
+                    onClick={() => setSelectedModel(k)}
+                    className={cn(
+                      "relative z-10 cursor-pointer rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors duration-180 focus-visible:ring-2 focus-visible:ring-[var(--color-ring)] focus-visible:outline-none active:scale-[0.97]",
+                      active
+                        ? "text-[var(--color-on-primary)]"
+                        : "text-[var(--color-fg-secondary)] hover:text-[var(--color-fg)]",
+                    )}
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId="comparison-cm-pill"
+                        transition={{
+                          type: "spring",
+                          stiffness: 460,
+                          damping: 35,
+                        }}
+                        className="liquid-pill absolute inset-0 rounded-lg"
+                      />
+                    )}
+                    <span className="relative z-10">{k}</span>
+                  </button>
+                );
+              })}
             </div>
           </div>
 

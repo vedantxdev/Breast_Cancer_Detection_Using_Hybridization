@@ -14,7 +14,7 @@ import {
 } from "@/utils/format";
 import { Clock, Cpu, Sparkles } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import { useState } from "react";
+import { useState, type KeyboardEvent } from "react";
 
 export type ResultTabId = "overall" | ModelKey | "explainability";
 
@@ -58,6 +58,18 @@ export function ModelResultTabs({
     { id: "explainability", label: "Explainability" },
   ];
 
+  const handleTabKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+    e.preventDefault();
+    const idx = tabs.findIndex((t) => t.id === activeTab);
+    if (idx === -1) return;
+    const nextIdx =
+      e.key === "ArrowRight"
+        ? (idx + 1) % tabs.length
+        : (idx - 1 + tabs.length) % tabs.length;
+    setTab(tabs[nextIdx].id);
+  };
+
   const renderModelPanel = (key: ModelKey) => {
     const probs = result.models[key];
     const top = topClassFromProbs(probs, classes);
@@ -67,15 +79,15 @@ export function ModelResultTabs({
 
     return (
       <div className="space-y-5">
-        <div className="flex flex-wrap items-start justify-between gap-4 rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900">
+        <div className="clinical-card flex flex-wrap items-start justify-between gap-4 p-5">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <Cpu className="size-4 text-brand-500" />
-              <h4 className="text-base font-semibold text-gray-900 dark:text-white">
+              <Cpu className="size-4 text-[var(--color-accent)]" />
+              <h4 className="text-base font-semibold text-[var(--color-fg)]">
                 {MODEL_LABELS[key]}
               </h4>
             </div>
-            <p className="max-w-2xl text-xs leading-relaxed text-gray-500 dark:text-gray-400">
+            <p className="max-w-2xl text-xs leading-relaxed text-[var(--color-fg-secondary)]">
               {MODEL_DESCRIPTIONS[key]}
             </p>
           </div>
@@ -91,15 +103,15 @@ export function ModelResultTabs({
               <span className={cn("size-2 rounded-full", meta.dot)} />
               Predicted: {meta.label}
             </span>
-            <div className="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
+            <div className="flex items-center gap-2 text-xs text-[var(--color-fg-secondary)]">
               <span>
                 Top score:{" "}
-                <strong className="text-gray-900 tabular-nums dark:text-white">
+                <strong className="text-[var(--color-fg)] tabular-nums">
                   {formatPct(top.score)}
                 </strong>
               </span>
               {timeMs !== undefined && (
-                <span className="inline-flex items-center gap-1 border-l border-gray-200 pl-2 dark:border-gray-700">
+                <span className="inline-flex items-center gap-1 border-l border-[var(--color-border)] pl-2">
                   <Clock className="size-3" />
                   {formatMs(timeMs)}
                 </span>
@@ -109,9 +121,9 @@ export function ModelResultTabs({
         </div>
 
         {/* Per-class probability breakdown */}
-        <div className="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900">
+        <div className="clinical-card p-5">
           <div className="mb-4 flex items-center justify-between">
-            <h5 className="text-sm font-semibold text-gray-900 dark:text-white">
+            <h5 className="text-sm font-semibold text-[var(--color-fg)]">
               Class Probability Scores
             </h5>
             {key !== "Ensemble" && (
@@ -137,20 +149,27 @@ export function ModelResultTabs({
               return (
                 <div key={c} className="space-y-1.5">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-semibold text-gray-800 dark:text-gray-200">
+                    <span className="font-semibold text-[var(--color-fg)]">
                       {cm.label}
                     </span>
-                    <span className="font-mono font-semibold text-gray-700 tabular-nums dark:text-gray-300">
+                    <span className="font-mono font-semibold text-[var(--color-fg-secondary)] tabular-nums">
                       {formatPct(val, 2)}
                     </span>
                   </div>
-                  <div className="h-2.5 w-full overflow-hidden rounded-full bg-gray-100 dark:bg-gray-800">
+                  <div className="h-2.5 w-full overflow-hidden rounded-full bg-[var(--color-surface-subtle)]">
                     <motion.div
-                      initial={{ width: 0 }}
-                      animate={{ width: `${(val * 100).toFixed(2)}%` }}
-                      transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-                      style={{ backgroundColor: cm.color }}
-                      className="h-full rounded-full"
+                      initial={{ scaleX: 0 }}
+                      animate={{ scaleX: Math.max(val, 0.005) }}
+                      transition={{
+                        duration: 0.48,
+                        delay: idx * 0.06,
+                        ease: [0.22, 1, 0.36, 1],
+                      }}
+                      style={{
+                        backgroundColor: cm.color,
+                        transformOrigin: "left center",
+                      }}
+                      className="h-full w-full rounded-full"
                     />
                   </div>
                 </div>
@@ -164,11 +183,12 @@ export function ModelResultTabs({
 
   return (
     <div className="space-y-4">
-      {/* Glass-style tab container */}
+      {/* Liquid Glass segmented tab bar */}
       <div
         role="tablist"
         aria-label="Model result views"
-        className="glass flex gap-1 overflow-x-auto rounded-2xl p-1.5 no-scrollbar"
+        onKeyDown={handleTabKeyDown}
+        className="glass-track glass-rim relative flex gap-1 overflow-x-auto rounded-2xl p-1.5 no-scrollbar"
       >
         {tabs.map((tab) => {
           const active = activeTab === tab.id;
@@ -180,17 +200,17 @@ export function ModelResultTabs({
               aria-selected={active}
               onClick={() => setTab(tab.id)}
               className={cn(
-                "relative shrink-0 rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors",
+                "relative z-10 shrink-0 cursor-pointer rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors duration-180 focus-visible:ring-2 focus-visible:ring-[var(--color-ring)] focus-visible:outline-none active:scale-[0.97]",
                 active
-                  ? "text-white"
-                  : "text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white",
+                  ? "text-[var(--color-on-primary)]"
+                  : "text-[var(--color-fg-secondary)] hover:text-[var(--color-fg)]",
               )}
             >
               {active && (
                 <motion.span
                   layoutId="result-tabs-pill"
-                  transition={{ type: "spring", stiffness: 420, damping: 34 }}
-                  className="absolute inset-0 rounded-xl bg-brand-500 shadow-theme-xs"
+                  transition={{ type: "spring", stiffness: 460, damping: 35 }}
+                  className="liquid-pill absolute inset-0 rounded-xl"
                 />
               )}
               <span className="relative z-10">{tab.label}</span>
@@ -203,20 +223,20 @@ export function ModelResultTabs({
       <AnimatePresence mode="wait">
         <motion.div
           key={activeTab}
-          initial={{ opacity: 0, y: 6 }}
+          initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -4 }}
-          transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+          exit={{ opacity: 0, y: -5 }}
+          transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
         >
           {activeTab === "overall" && (
             <div className="space-y-5">
-              <div className="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900">
+              <div className="clinical-card p-5">
                 <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <h4 className="text-base font-semibold text-gray-900 dark:text-white">
+                    <h4 className="text-base font-semibold text-[var(--color-fg)]">
                       Model Agreement Overview
                     </h4>
-                    <p className="text-xs text-gray-500 dark:text-gray-400">
+                    <p className="text-xs text-[var(--color-fg-secondary)]">
                       Actual class probability scores across all{" "}
                       {availableModels.length} backend models
                     </p>
@@ -236,10 +256,10 @@ export function ModelResultTabs({
                 <ModelAgreementChart result={result} />
               </div>
 
-              <div className="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900">
+              <div className="clinical-card p-5">
                 <div className="mb-4 flex items-center gap-2">
-                  <Sparkles className="size-4 text-brand-500" />
-                  <h4 className="text-base font-semibold text-gray-900 dark:text-white">
+                  <Sparkles className="size-4 text-[var(--color-accent)]" />
+                  <h4 className="text-base font-semibold text-[var(--color-fg)]">
                     Top SHAP Feature Contributions (XGBoost)
                   </h4>
                 </div>
@@ -253,14 +273,14 @@ export function ModelResultTabs({
 
           {activeTab === "explainability" && (
             <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-              <div className="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900">
-                <h4 className="mb-3 text-base font-semibold text-gray-900 dark:text-white">
+              <div className="clinical-card p-5">
+                <h4 className="mb-3 text-base font-semibold text-[var(--color-fg)]">
                   Grad-CAM Visual Attention
                 </h4>
                 <HeatmapComparison result={result} initialMode="overlay" compact />
               </div>
-              <div className="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900">
-                <h4 className="mb-3 text-base font-semibold text-gray-900 dark:text-white">
+              <div className="clinical-card p-5">
+                <h4 className="mb-3 text-base font-semibold text-[var(--color-fg)]">
                   SHAP Feature Attribution
                 </h4>
                 <SHAPContributionChart

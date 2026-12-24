@@ -15,7 +15,8 @@ import {
   formatPct,
   UNCERTAIN_META,
 } from "@/utils/format";
-import { ArrowRight, Eye } from "lucide-react";
+import { ArrowRight, Eye, ScanLine } from "lucide-react";
+import { motion } from "motion/react";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 
@@ -27,48 +28,72 @@ export function RecentAnalysesTable({ items }: RecentAnalysesTableProps) {
   const { loadAnalysisById } = useAnalysis();
   const navigate = useNavigate();
   const [filterClass, setFilterClass] = useState<"all" | ClassName>("all");
+  const [openingId, setOpeningId] = useState<string | null>(null);
 
   const filtered = items
     .filter((item) =>
       filterClass === "all" ? true : item.label === filterClass,
     )
-    .slice(0, 8);
+    .slice(0, 5);
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-theme-xs dark:border-gray-800 dark:bg-gray-900">
-      <div className="flex flex-col gap-3 border-b border-gray-100 p-5 sm:flex-row sm:items-center sm:justify-between sm:px-6 dark:border-gray-800">
+    <section
+      aria-label="Recent ultrasound analyses"
+      className="clinical-card min-w-0 overflow-hidden"
+    >
+      <div className="flex flex-col gap-3 border-b border-[var(--color-border)] p-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <div>
-          <h3 className="text-base font-semibold text-gray-900 dark:text-white">
-            Recent Ultrasound Analyses
-          </h3>
-          <p className="text-xs text-gray-500 dark:text-gray-400">
-            Latest predictions stored by the FastAPI backend
+          <h2 className="text-base font-semibold text-[var(--color-fg)]">
+            Recent Analysis
+          </h2>
+          <p className="mt-0.5 text-xs text-[var(--color-fg-secondary)]">
+            Latest ultrasound predictions stored in SQLite
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex rounded-xl border border-gray-200 bg-gray-50 p-1 dark:border-gray-800 dark:bg-white/5">
-            {(["all", "normal", "benign", "malignant"] as const).map((cls) => (
-              <button
-                key={cls}
-                type="button"
-                onClick={() => setFilterClass(cls)}
-                className={cn(
-                  "rounded-lg px-2.5 py-1 text-xs font-medium capitalize transition",
-                  filterClass === cls
-                    ? "bg-white text-gray-900 shadow-theme-xs dark:bg-gray-800 dark:text-white"
-                    : "text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-white",
-                )}
-              >
-                {cls}
-              </button>
-            ))}
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div
+            role="tablist"
+            aria-label="Filter recent analyses by class"
+            className="glass-track glass-rim relative inline-flex rounded-xl p-1"
+          >
+            {(["all", "normal", "benign", "malignant"] as const).map((cls) => {
+              const active = filterClass === cls;
+              return (
+                <button
+                  key={cls}
+                  role="tab"
+                  type="button"
+                  aria-selected={active}
+                  onClick={() => setFilterClass(cls)}
+                  className={cn(
+                    "relative z-10 cursor-pointer rounded-lg px-2.5 py-1 text-xs font-medium capitalize transition-colors duration-180 focus-visible:ring-2 focus-visible:ring-[var(--color-ring)] focus-visible:outline-none active:scale-[0.97]",
+                    active
+                      ? "font-semibold text-[var(--color-on-primary)]"
+                      : "text-[var(--color-fg-secondary)] hover:text-[var(--color-fg)]",
+                  )}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="recent-filter-pill"
+                      transition={{
+                        type: "spring",
+                        stiffness: 460,
+                        damping: 35,
+                      }}
+                      className="liquid-pill absolute inset-0 rounded-lg"
+                    />
+                  )}
+                  <span className="relative z-10">{cls}</span>
+                </button>
+              );
+            })}
           </div>
 
           <Link to="/history">
             <Button variant="outline" size="sm">
-              See All
-              <ArrowRight className="size-3.5" />
+              View All
+              <ArrowRight aria-hidden="true" className="btn-arrow size-3.5" />
             </Button>
           </Link>
         </div>
@@ -76,67 +101,73 @@ export function RecentAnalysesTable({ items }: RecentAnalysesTableProps) {
 
       <div className="overflow-x-auto">
         <Table>
-          <TableHeader className="border-b border-gray-100 bg-gray-50/70 dark:border-gray-800 dark:bg-white/2">
+          <TableHeader className="border-b border-[var(--color-border)] bg-[var(--color-surface-subtle)]/65">
             <TableRow>
               <TableCell
                 isHeader
-                className="px-6 py-3 text-start text-xs font-semibold tracking-wider text-gray-500 uppercase dark:text-gray-400"
+                className="px-6 py-3 text-start text-[11px] font-semibold tracking-wider text-[var(--color-fg-muted)] uppercase"
               >
                 Analysis ID
               </TableCell>
               <TableCell
                 isHeader
-                className="px-4 py-3 text-start text-xs font-semibold tracking-wider text-gray-500 uppercase dark:text-gray-400"
+                className="px-4 py-3 text-start text-[11px] font-semibold tracking-wider text-[var(--color-fg-muted)] uppercase"
               >
                 Image Filename
               </TableCell>
               <TableCell
                 isHeader
-                className="px-4 py-3 text-start text-xs font-semibold tracking-wider text-gray-500 uppercase dark:text-gray-400"
+                className="px-4 py-3 text-start text-[11px] font-semibold tracking-wider text-[var(--color-fg-muted)] uppercase"
               >
-                Predicted Class
+                Prediction
               </TableCell>
               <TableCell
                 isHeader
-                className="px-4 py-3 text-start text-xs font-semibold tracking-wider text-gray-500 uppercase dark:text-gray-400"
+                className="px-4 py-3 text-start text-[11px] font-semibold tracking-wider text-[var(--color-fg-muted)] uppercase"
               >
-                Model
+                Confidence
               </TableCell>
               <TableCell
                 isHeader
-                className="px-4 py-3 text-start text-xs font-semibold tracking-wider text-gray-500 uppercase dark:text-gray-400"
+                className="px-4 py-3 text-start text-[11px] font-semibold tracking-wider text-[var(--color-fg-muted)] uppercase"
               >
                 Date
               </TableCell>
               <TableCell
                 isHeader
-                className="px-4 py-3 text-start text-xs font-semibold tracking-wider text-gray-500 uppercase dark:text-gray-400"
+                className="px-4 py-3 text-start text-[11px] font-semibold tracking-wider text-[var(--color-fg-muted)] uppercase"
               >
                 Status
               </TableCell>
               <TableCell
                 isHeader
-                className="px-6 py-3 text-end text-xs font-semibold tracking-wider text-gray-500 uppercase dark:text-gray-400"
+                className="px-6 py-3 text-end text-[11px] font-semibold tracking-wider text-[var(--color-fg-muted)] uppercase"
               >
-                View Details
+                Action
               </TableCell>
             </TableRow>
           </TableHeader>
-          <TableBody className="divide-y divide-gray-100 dark:divide-gray-800">
+          <TableBody className="divide-y divide-[var(--color-border)]">
             {filtered.length === 0 ? (
               <TableRow>
-                <TableCell
-                  colSpan={7}
-                  className="px-6 py-10 text-center text-sm text-gray-500 dark:text-gray-400"
-                >
-                  No analyses match the selected filter.{" "}
-                  <Link
-                    to="/new-analysis"
-                    className="font-semibold text-brand-500 hover:underline"
-                  >
-                    Upload an ultrasound image
-                  </Link>{" "}
-                  to get started.
+                <TableCell colSpan={7} className="px-6 py-12 text-center">
+                  <p className="text-sm font-medium text-[var(--color-fg)]">
+                    {items.length === 0
+                      ? "No ultrasound analyses recorded yet"
+                      : "No analyses match the selected filter"}
+                  </p>
+                  <p className="mt-1 text-xs text-[var(--color-fg-secondary)]">
+                    Upload a breast ultrasound scan to run the 5-model pipeline
+                    and log results here.
+                  </p>
+                  {items.length === 0 && (
+                    <Link to="/new-analysis" className="mt-4 inline-block">
+                      <Button size="sm">
+                        <ScanLine aria-hidden="true" className="size-3.5" />
+                        Start First Analysis
+                      </Button>
+                    </Link>
+                  )}
                 </TableCell>
               </TableRow>
             ) : (
@@ -153,12 +184,12 @@ export function RecentAnalysesTable({ items }: RecentAnalysesTableProps) {
                 return (
                   <TableRow
                     key={item.id}
-                    className="transition-colors hover:bg-gray-50/80 dark:hover:bg-white/2"
+                    className="transition-colors hover:bg-[var(--color-surface-subtle)]/45"
                   >
-                    <TableCell className="px-6 py-3.5 font-mono text-xs font-semibold text-gray-700 dark:text-gray-300">
+                    <TableCell className="px-6 py-3.5 font-mono text-xs font-semibold text-[var(--color-fg-secondary)]">
                       #{item.id}
                     </TableCell>
-                    <TableCell className="max-w-56 truncate px-4 py-3.5 text-sm font-medium text-gray-900 dark:text-white/90">
+                    <TableCell className="max-w-56 truncate px-4 py-3.5 text-[13px] font-medium text-[var(--color-fg)]">
                       {item.filename || "Unnamed file"}
                     </TableCell>
                     <TableCell className="px-4 py-3.5">
@@ -170,24 +201,26 @@ export function RecentAnalysesTable({ items }: RecentAnalysesTableProps) {
                             meta.badgeText,
                           )}
                         >
-                          <span className={cn("size-1.5 rounded-full", meta.dot)} />
+                          <span
+                            aria-hidden="true"
+                            className={cn("size-1.5 rounded-full", meta.dot)}
+                          />
                           {item.uncertain && item.label
                             ? `Uncertain (${CLASS_META[item.label].label})`
                             : meta.label}
-                          {item.confidence !== null && (
-                            <span className="opacity-75">
-                              · {formatPct(item.confidence, 0)}
-                            </span>
-                          )}
                         </span>
                       ) : (
-                        <span className="text-xs text-gray-400">—</span>
+                        <span className="text-xs text-[var(--color-fg-muted)]">
+                          —
+                        </span>
                       )}
                     </TableCell>
-                    <TableCell className="px-4 py-3.5 text-xs text-gray-600 dark:text-gray-400">
-                      Ensemble (LR+RF+XGB)
+                    <TableCell className="px-4 py-3.5 font-mono text-xs font-semibold text-[var(--color-fg)] tabular-nums">
+                      {item.confidence !== null
+                        ? formatPct(item.confidence, 1)
+                        : "—"}
                     </TableCell>
-                    <TableCell className="px-4 py-3.5 text-xs text-gray-500 dark:text-gray-400">
+                    <TableCell className="px-4 py-3.5 text-xs text-[var(--color-fg-muted)]">
                       {formatDateTime(item.created_at)}
                     </TableCell>
                     <TableCell className="px-4 py-3.5">
@@ -195,8 +228,8 @@ export function RecentAnalysesTable({ items }: RecentAnalysesTableProps) {
                         className={cn(
                           "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium",
                           item.status === "completed"
-                            ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400"
-                            : "bg-red-50 text-red-700 dark:bg-red-500/15 dark:text-red-400",
+                            ? "bg-[#E6F4F3] text-[#0B5F5E] dark:bg-[#2AA6A4]/16 dark:text-[#5EEAD4]"
+                            : "bg-[#FDF0EE] text-[#A83222] dark:bg-[#E86B58]/16 dark:text-[#FCA5A5]",
                         )}
                       >
                         {item.status === "completed" ? "Completed" : "Failed"}
@@ -207,17 +240,23 @@ export function RecentAnalysesTable({ items }: RecentAnalysesTableProps) {
                         <Button
                           variant="outline"
                           size="xs"
+                          loading={openingId === item.id}
                           onClick={async () => {
-                            await loadAnalysisById(item.id);
-                            navigate(`/results/${item.id}`);
+                            setOpeningId(item.id);
+                            try {
+                              await loadAnalysisById(item.id);
+                              navigate(`/results/${item.id}`);
+                            } finally {
+                              setOpeningId(null);
+                            }
                           }}
                         >
-                          <Eye className="size-3.5" />
+                          <Eye aria-hidden="true" className="size-3.5" />
                           Details
                         </Button>
                       ) : (
                         <span
-                          className="text-xs text-red-500"
+                          className="text-xs text-[var(--color-coral)]"
                           title={item.error ?? "Failed"}
                         >
                           Error
@@ -231,6 +270,6 @@ export function RecentAnalysesTable({ items }: RecentAnalysesTableProps) {
           </TableBody>
         </Table>
       </div>
-    </div>
+    </section>
   );
 }

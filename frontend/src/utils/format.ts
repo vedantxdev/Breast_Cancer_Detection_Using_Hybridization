@@ -31,37 +31,37 @@ export const CLASS_META: Record<
 > = {
   normal: {
     label: "Normal",
-    color: "#465FFF",
-    badgeBg: "bg-brand-50 dark:bg-brand-500/15",
-    badgeText: "text-brand-600 dark:text-brand-400",
-    ring: "border-brand-200 dark:border-brand-500/30",
-    dot: "bg-brand-500",
+    color: "#2563EB",
+    badgeBg: "bg-blue-50 dark:bg-blue-500/16",
+    badgeText: "text-blue-700 dark:text-blue-300",
+    ring: "border-blue-200 dark:border-blue-500/30",
+    dot: "bg-blue-600 dark:bg-blue-400",
   },
   benign: {
     label: "Benign",
-    color: "#12B76A",
-    badgeBg: "bg-emerald-50 dark:bg-emerald-500/15",
-    badgeText: "text-emerald-700 dark:text-emerald-400",
-    ring: "border-emerald-200 dark:border-emerald-500/30",
-    dot: "bg-emerald-500",
+    color: "#0E7C7B",
+    badgeBg: "bg-[#E6F4F3] dark:bg-[#2AA6A4]/16",
+    badgeText: "text-[#0B5F5E] dark:text-[#5EEAD4]",
+    ring: "border-[#99D3CF] dark:border-[#2AA6A4]/30",
+    dot: "bg-[#0E7C7B] dark:bg-[#2AA6A4]",
   },
   malignant: {
     label: "Malignant",
-    color: "#F04438",
-    badgeBg: "bg-red-50 dark:bg-red-500/15",
-    badgeText: "text-red-700 dark:text-red-400",
-    ring: "border-red-200 dark:border-red-500/30",
-    dot: "bg-red-500",
+    color: "#C94A38",
+    badgeBg: "bg-[#FDF0EE] dark:bg-[#E86B58]/16",
+    badgeText: "text-[#A83222] dark:text-[#FCA5A5]",
+    ring: "border-[#F5C6BE] dark:border-[#E86B58]/30",
+    dot: "bg-[#C94A38] dark:bg-[#E86B58]",
   },
 };
 
 export const UNCERTAIN_META = {
   label: "Uncertain",
-  color: "#F79009",
-  badgeBg: "bg-amber-50 dark:bg-amber-500/15",
-  badgeText: "text-amber-700 dark:text-amber-400",
+  color: "#D97706",
+  badgeBg: "bg-amber-50 dark:bg-amber-500/16",
+  badgeText: "text-amber-800 dark:text-amber-300",
   ring: "border-amber-200 dark:border-amber-500/30",
-  dot: "bg-amber-500",
+  dot: "bg-amber-600 dark:bg-amber-400",
 };
 
 export function formatPct(v: number | null | undefined, digits = 1): string {

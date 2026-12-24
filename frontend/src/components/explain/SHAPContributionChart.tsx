@@ -93,14 +93,6 @@ export function SHAPContributionChart({
           );
         })}
       </div>
-
-      <p className="rounded-xl border border-gray-100 bg-gray-50/80 px-3.5 py-2.5 text-xs leading-relaxed text-gray-500 dark:border-gray-800 dark:bg-white/3 dark:text-gray-400">
-        Computed via <strong className="text-gray-700 dark:text-gray-200">SHAP TreeExplainer</strong>{" "}
-        on the XGBoost classifier for the ensemble&apos;s predicted class (
-        {CLASS_META[targetClass].label}). Feature IDs (e.g.{" "}
-        <code className="font-mono">f0–f2047</code>) correspond to scaled
-        ResNet50 layer4 global-average-pooled features.
-      </p>
     </div>
   );
 }

@@ -50,17 +50,25 @@ export function GlassDropdown({
       <AnimatePresence>
         {open && (
           <motion.div
-            initial={{ opacity: 0, y: -6, scale: 0.98 }}
+            initial={{ opacity: 0, y: -8, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -6, scale: 0.98 }}
-            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            exit={{ opacity: 0, y: -4, scale: 0.97 }}
+            transition={{
+              type: "spring",
+              stiffness: 480,
+              damping: 32,
+              mass: 0.68,
+            }}
+            style={{
+              transformOrigin: align === "right" ? "top right" : "top left",
+            }}
             className={cn(
-              "glass-strong absolute top-full z-50 mt-2.5 overflow-hidden rounded-2xl p-3",
+              "glass-strong glass-rim absolute top-full z-50 mt-2.5 overflow-hidden rounded-2xl p-3",
               align === "right" ? "right-0" : "left-0",
               widthClass,
             )}
           >
-            {children}
+            <div className="relative z-10">{children}</div>
           </motion.div>
         )}
       </AnimatePresence>

@@ -14,6 +14,7 @@ import {
   Clock,
   LoaderCircle,
 } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 
 interface ModelProcessingCardProps {
   modelKey: ModelKey;
@@ -69,12 +70,12 @@ export function ModelProcessingCard({
     <div
       onClick={status === "completed" ? onInspect : undefined}
       className={cn(
-        "rounded-2xl border border-gray-200 bg-white p-4 shadow-theme-xs transition-all duration-200 dark:border-gray-800 dark:bg-gray-900",
+        "clinical-card relative p-4 transition-[transform,box-shadow,border-color] duration-240 ease-[cubic-bezier(0.22,1,0.36,1)]",
         status === "processing" &&
-          "border-brand-300 ring-2 ring-brand-500/10 dark:border-brand-500/40",
+          "processing-rim border-transparent shadow-[0_8px_24px_-12px_rgba(14,124,123,0.35)]",
         status === "completed" &&
           onInspect &&
-          "card-hover cursor-pointer hover:border-brand-300",
+          "card-hover cursor-pointer hover:border-[var(--color-accent)]/55 active:scale-[0.985]",
       )}
     >
       <div className="flex items-start justify-between gap-2">
@@ -87,59 +88,101 @@ export function ModelProcessingCard({
           </p>
         </div>
 
-        <span
-          className={cn(
-            "inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold",
-            st.cls,
-          )}
-        >
-          {st.icon}
-          {st.label}
-        </span>
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.span
+            key={status}
+            initial={{ opacity: 0, scale: 0.88 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.88 }}
+            transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+            className={cn(
+              "inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold",
+              st.cls,
+            )}
+          >
+            {st.icon}
+            {st.label}
+          </motion.span>
+        </AnimatePresence>
       </div>
 
       <ModelProgressIndicator status={status} className="mt-3" />
 
-      <div className="mt-3 flex min-h-7 items-center justify-between gap-2 text-xs">
-        {status === "completed" && clsMeta ? (
-          <>
-            <span
-              className={cn(
-                "inline-flex items-center gap-1.5 rounded-lg px-2 py-0.5 font-semibold",
-                clsMeta.badgeBg,
-                clsMeta.badgeText,
-              )}
+      <div className="mt-3 min-h-7 text-xs">
+        <AnimatePresence mode="wait" initial={false}>
+          {status === "completed" && clsMeta ? (
+            <motion.div
+              key="completed"
+              initial={{ opacity: 0, y: 5 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+              className="flex items-center justify-between gap-2"
             >
-              <span className={cn("size-1.5 rounded-full", clsMeta.dot)} />
-              {clsMeta.label}
-            </span>
-            <div className="flex items-center gap-3 text-gray-600 dark:text-gray-300">
-              {score !== undefined && (
-                <span className="font-semibold tabular-nums">
-                  {formatPct(score)}
-                </span>
-              )}
-              {timeMs !== undefined && (
-                <span className="inline-flex items-center gap-1 text-gray-400 tabular-nums">
-                  <Clock className="size-3" />
-                  {formatMs(timeMs)}
-                </span>
-              )}
-            </div>
-          </>
-        ) : status === "failed" ? (
-          <span className="truncate text-red-600 dark:text-red-400">
-            {error || "Prediction failed"}
-          </span>
-        ) : status === "processing" ? (
-          <span className="text-brand-600 dark:text-brand-400">
-            Running on backend…
-          </span>
-        ) : (
-          <span className="text-gray-400 dark:text-gray-500">
-            Ready for ultrasound input
-          </span>
-        )}
+              <span
+                className={cn(
+                  "inline-flex items-center gap-1.5 rounded-lg px-2 py-0.5 font-semibold",
+                  clsMeta.badgeBg,
+                  clsMeta.badgeText,
+                )}
+              >
+                <span className={cn("size-1.5 rounded-full", clsMeta.dot)} />
+                {clsMeta.label}
+              </span>
+              <div className="flex items-center gap-3 text-gray-600 dark:text-gray-300">
+                {score !== undefined && (
+                  <span className="font-semibold tabular-nums">
+                    {formatPct(score)}
+                  </span>
+                )}
+                {timeMs !== undefined && (
+                  <span className="inline-flex items-center gap-1 text-gray-400 tabular-nums">
+                    <Clock className="size-3" />
+                    {formatMs(timeMs)}
+                  </span>
+                )}
+              </div>
+            </motion.div>
+          ) : status === "failed" ? (
+            <motion.div
+              key="failed"
+              initial={{ opacity: 0, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="flex items-center"
+            >
+              <span className="truncate text-red-600 dark:text-red-400">
+                {error || "Prediction failed"}
+              </span>
+            </motion.div>
+          ) : status === "processing" ? (
+            <motion.div
+              key="processing"
+              initial={{ opacity: 0, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="flex items-center gap-1.5 text-brand-600 dark:text-brand-400"
+            >
+              <span className="pulse-dot size-1.5 rounded-full bg-[var(--color-accent)]" />
+              <span>Running on backend…</span>
+            </motion.div>
+          ) : (
+            <motion.div
+              key="waiting"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.16 }}
+              className="flex items-center"
+            >
+              <span className="text-gray-400 dark:text-gray-500">
+                Ready for ultrasound input
+              </span>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     </div>
   );

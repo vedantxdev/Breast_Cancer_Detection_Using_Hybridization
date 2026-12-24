@@ -1,18 +1,66 @@
+
+# ==============================
 # Python cache
+# ==============================
 __pycache__/
 *.py[cod]
+*.pyo
 
-# Virtual environment
+# ==============================
+# Virtual environments
+# ==============================
 venv/
 .venv/
+env/
 
+# ==============================
 # Environment variables
+# ==============================
 .env
 .env.*
+!.env.example
 
+# ==============================
+# Frontend dependencies
+# ==============================
+node_modules/
+frontend/node_modules/
+
+# ==============================
+# Build files
+# ==============================
+dist/
+build/
+frontend/dist/
+frontend/build/
+
+# ==============================
+# Dataset and test images
+# ==============================
+BUSI/
+test_images/
+
+# ==============================
+# Database and temporary files
+# ==============================
+history.db
+*.sqlite
+*.sqlite3
+*.log
+temp/
+tmp/
+
+# ==============================
 # IDE
+# ==============================
 .vscode/
+.idea/
 
+# ==============================
 # System files
+# ==============================
 .DS_Store
 Thumbs.db
+
+# Agent development files
+.agents/

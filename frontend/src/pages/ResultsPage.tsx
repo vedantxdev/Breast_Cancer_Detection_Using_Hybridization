@@ -55,12 +55,12 @@ export default function ResultsPage() {
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-gray-900 dark:text-white">
+          <h1 className="text-2xl font-bold tracking-tight text-[var(--color-fg)]">
             Analysis Results
           </h1>
-          <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-            Detailed multi-model classification output, Grad-CAM attention, and
-            SHAP feature contributions.
+          <p className="mt-1 text-sm text-[var(--color-fg-secondary)]">
+            Contextual multi-model classification output, Grad-CAM attention,
+            and SHAP feature contributions.
           </p>
         </div>
 
@@ -75,7 +75,7 @@ export default function ResultsPage() {
                 await loadAnalysisById(selectedId);
                 navigate(`/results/${selectedId}`);
               }}
-              className="h-9 rounded-xl border border-gray-200 bg-white px-3 text-xs font-medium text-gray-700 shadow-theme-xs focus:border-brand-500 focus:outline-hidden dark:border-gray-800 dark:bg-gray-900 dark:text-gray-200"
+              className="h-9 rounded-[10px] border border-[var(--color-border-strong)] bg-[var(--color-surface)] px-3 text-xs font-medium text-[var(--color-fg)] shadow-theme-xs focus:border-[var(--color-accent)] focus:outline-none"
             >
               {completedHistory.slice(0, 30).map((item) => (
                 <option key={item.id} value={item.id}>
@@ -89,7 +89,7 @@ export default function ResultsPage() {
 
           <Link to="/new-analysis">
             <Button size="sm">
-              <ScanLine className="size-4" />
+              <ScanLine aria-hidden="true" className="btn-upload size-4" />
               New Analysis
             </Button>
           </Link>
