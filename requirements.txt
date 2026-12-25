@@ -1,5 +1,6 @@
+--extra-index-url https://download.pytorch.org/whl/cpu
 fastapi
-uvicorn
+uvicorn[standard]
 python-multipart
 torch
 torchvision
@@ -8,7 +9,5 @@ pillow
 matplotlib
 joblib
 shap
-# IMPORTANT: pin these to the exact versions printed in Colab
-# (run: import sklearn, xgboost; print(sklearn.__version__, xgboost.__version__))
-scikit-learn==REPLACE_ME
-xgboost==REPLACE_ME
+scikit-learn==1.6.1
+xgboost>=2.1.0

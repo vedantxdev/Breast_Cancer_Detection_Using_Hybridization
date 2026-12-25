@@ -14,18 +14,21 @@ CLASSES = ["normal", "benign", "malignant"]
 THRESHOLD = 0.70  # below this confidence the app says "uncertain"
 device = "cpu"
 
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+MODELS_DIR = os.environ.get("MODELS_DIR", os.path.join(BASE_DIR, "models"))
+
 # --- Load models (files go in ./models/) ---
 cnn = models.resnet50(weights=None)
 cnn.fc = nn.Linear(2048, 3)
-cnn.load_state_dict(torch.load("models/resnet50_busi_final.pth", map_location=device))
+cnn.load_state_dict(torch.load(os.path.join(MODELS_DIR, "resnet50_busi_final.pth"), map_location=device))
 cnn.eval()
 
-scaler = joblib.load("models/scaler.pkl")
+scaler = joblib.load(os.path.join(MODELS_DIR, "scaler.pkl"))
 import xgboost as xgblib
-lr = joblib.load("models/lr.pkl")
-rf = joblib.load("models/rf.pkl")
+lr = joblib.load(os.path.join(MODELS_DIR, "lr.pkl"))
+rf = joblib.load(os.path.join(MODELS_DIR, "rf.pkl"))
 booster = xgblib.Booster()
-booster.load_model("models/xgb_booster.json")
+booster.load_model(os.path.join(MODELS_DIR, "xgb_booster.json"))
 explainer = shap.TreeExplainer(booster)
 
 
@@ -42,13 +45,13 @@ tf = transforms.Compose([
 app = FastAPI(title="BreastCare AI API")
 lock = threading.Lock()  # hooks are shared state: one request at a time
 
-# [B1] CORS for the React (Vite) frontend
+# [B1] CORS for the React (Vite) frontend (local dev + Vercel production)
+_raw_origins = os.environ.get("CORS_ORIGINS", "*").strip()
+_cors_origins = ["*"] if _raw_origins == "*" else [o.strip() for o in _raw_origins.split(",") if o.strip()]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:5173", "http://127.0.0.1:5173",
-        "http://localhost:4173", "http://127.0.0.1:4173",
-    ],
+    allow_origins=_cors_origins,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -142,7 +145,10 @@ def infer(img, explain=True):
 
 
 # ---------------- [B3] History storage (SQLite) ----------------
-DB_PATH = "history.db"
+DB_PATH = os.environ.get("DB_PATH", os.path.join(BASE_DIR, "history.db"))
+_db_dir = os.path.dirname(os.path.abspath(DB_PATH))
+if _db_dir:
+    os.makedirs(_db_dir, exist_ok=True)
 
 
 def db():
@@ -204,12 +210,28 @@ def row_summary(r):
 FRONTEND_DIST = os.path.join(os.path.dirname(os.path.abspath(__file__)), "frontend", "dist")
 
 
+@app.get("/health")
+@app.get("/api/health")
+def health():
+    return {
+        "status": "ok",
+        "service": "BreastCare AI API",
+        "device": device,
+        "classes": CLASSES,
+    }
+
+
 @app.get("/")
 def home():
     dist_index = os.path.join(FRONTEND_DIST, "index.html")
     if os.path.exists(dist_index):
         return FileResponse(dist_index)
-    raise HTTPException(500, "Frontend build not found. Run: cd frontend && npm run build")
+    return {
+        "service": "BreastCare AI API",
+        "status": "ok",
+        "health": "/health",
+        "docs": "/docs",
+    }
 
 
 @app.post("/predict")
@@ -316,7 +338,7 @@ def stats():
 
 
 # ---------------- [B5] Offline evaluation metrics ----------------
-METRICS_PATH = os.path.join("reports", "metrics.json")
+METRICS_PATH = os.environ.get("METRICS_PATH", os.path.join(BASE_DIR, "reports", "metrics.json"))
 
 
 @app.get("/api/metrics")
